@@ -12,6 +12,26 @@ body {
   color: #f4f4f5;
 }
 
+/* Global native select styling to keep dropdowns readable in dark UI */
+select {
+  color-scheme: dark;
+  background-color: #121317;
+  color: #f4f4f5;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+select:focus {
+  outline: none;
+  border-color: rgba(244, 114, 182, 0.35);
+  box-shadow: 0 0 0 2px rgba(244, 114, 182, 0.18);
+}
+
+select option,
+select optgroup {
+  background-color: #0b0c0d;
+  color: #f4f4f5;
+}
+
 @keyframes floatSoft {
   0% {
     transform: translateY(0px) translateX(0px);

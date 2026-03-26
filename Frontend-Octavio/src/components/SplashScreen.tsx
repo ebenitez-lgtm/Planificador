@@ -1,4 +1,3 @@
-import { Brain } from "lucide-react";
 import { useEffect, useState } from "react";
 
 type SplashScreenProps = {
@@ -44,7 +43,7 @@ export default function SplashScreen({
         }`}
       >
         <div
-          className={`mb-6 flex h-24 w-24 items-center justify-center rounded-3xl border border-white/10 bg-white/5 shadow-[0_0_40px_rgba(255,255,255,0.04)] transition-all delay-150 duration-700 ease-out ${
+          className={`mb-6 flex h-36 w-36 items-center justify-center rounded-3xl border border-white/10 bg-white/5 shadow-[0_0_40px_rgba(255,255,255,0.04)] transition-all delay-150 duration-700 ease-out ${
             fadeOut
               ? "translate-y-2 scale-90 opacity-0"
               : entered
@@ -52,7 +51,7 @@ export default function SplashScreen({
                 : "translate-y-6 scale-90 opacity-0"
           }`}
         >
-          <Brain className="h-11 w-11 text-zinc-100" />
+          <img src="/bankai-logo.png" alt="Bankai" className="h-28 w-28 object-contain" />
         </div>
 
         <h1
@@ -64,7 +63,7 @@ export default function SplashScreen({
                 : "translate-y-5 opacity-0"
           }`}
         >
-          SEGUNDO CEREBRO
+          BANKAI
         </h1>
 
         <p

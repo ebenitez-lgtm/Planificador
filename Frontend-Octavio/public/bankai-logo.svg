@@ -1,0 +1,19 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M62 18V110" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round"/>
+  <path d="M66 18V110" stroke="#FF1F93" stroke-width="5" stroke-linecap="round"/>
+
+  <path d="M60 26C49 20 35 26 31 38C22 42 17 52 20 62C16 71 18 83 27 89C26 101 34 111 47 111C56 115 66 110 70 101" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M68 26C79 20 93 26 97 38C106 42 111 52 108 62C112 71 110 83 101 89C102 101 94 111 81 111C72 115 62 110 58 101" stroke="#FF1F93" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <path d="M32 49C38 47 45 50 48 56" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round"/>
+  <path d="M29 73C35 72 41 76 43 82" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round"/>
+  <path d="M44 36C50 37 54 42 54 48" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round"/>
+  <path d="M40 62C47 60 55 64 57 72" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round"/>
+  <path d="M47 93C53 91 59 95 61 101" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round"/>
+
+  <path d="M96 49C90 47 83 50 80 56" stroke="#FF1F93" stroke-width="5" stroke-linecap="round"/>
+  <path d="M99 73C93 72 87 76 85 82" stroke="#FF1F93" stroke-width="5" stroke-linecap="round"/>
+  <path d="M84 36C78 37 74 42 74 48" stroke="#FF1F93" stroke-width="5" stroke-linecap="round"/>
+  <path d="M88 62C81 60 73 64 71 72" stroke="#FF1F93" stroke-width="5" stroke-linecap="round"/>
+  <path d="M81 93C75 91 69 95 67 101" stroke="#FF1F93" stroke-width="5" stroke-linecap="round"/>
+</svg>

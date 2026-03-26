@@ -1,9 +1,20 @@
 import { useEffect, useState, type ComponentType } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import Layout, { type Section } from "./Layout/Layout";
 import SplashScreen from "./components/SplashScreen";
 import Calendario from "./pages/Calendario";
 import Eventos from "./pages/Eventos";
 import Configuracion from "./pages/Configuracion";
+import Habitos from "./pages/Habitos";
+import Entrenamiento from "./pages/Entrenamiento";
+import Estudio from "./pages/Estudio";
+import PlanesComida from "./pages/PlanesComida";
+import Videojuegos from "./pages/Videojuegos";
+import Objetivos from "./pages/Objetivos";
+import Tareas from "./pages/Tareas";
+import Finanzas from "./pages/Finanzas";
+import Viajes from "./pages/Viajes";
+import Biblioteca from "./pages/Biblioteca";
 import {
   ArrowRight,
   BookOpen,
@@ -11,8 +22,12 @@ import {
   ChartNoAxesColumn,
   ChevronRight,
   Compass,
+  Dumbbell,
+  Flame,
+  Gamepad2,
   ListTodo,
   Target,
+  UtensilsCrossed,
   Wallet,
 } from "lucide-react";
 
@@ -22,7 +37,12 @@ type ModuleId =
   | "biblioteca"
   | "objetivos"
   | "viajes"
-  | "calendario";
+  | "calendario"
+  | "habitos"
+  | "entrenamiento"
+  | "estudio"
+  | "planesComida"
+  | "videojuegos";
 
 type ModuleCard = {
   id: ModuleId;
@@ -95,6 +115,41 @@ function DashboardContent({
       subtitle: "Semana actual",
       icon: CalendarDays,
     },
+    {
+      id: "habitos",
+      title: "Hábitos",
+      label: "Rutinas",
+      subtitle: "Constancia diaria",
+      icon: Flame,
+    },
+    {
+      id: "entrenamiento",
+      title: "Entrenamiento",
+      label: "Fitness",
+      subtitle: "Rutinas y registros",
+      icon: Dumbbell,
+    },
+    {
+      id: "estudio",
+      title: "Estudio",
+      label: "Aprendizaje",
+      subtitle: "Sesiones de estudio",
+      icon: BookOpen,
+    },
+    {
+      id: "planesComida",
+      title: "Planes de comida",
+      label: "Alimentación",
+      subtitle: "Menú semanal",
+      icon: UtensilsCrossed,
+    },
+    {
+      id: "videojuegos",
+      title: "Videojuegos",
+      label: "Gaming",
+      subtitle: "Juegos y logros",
+      icon: Gamepad2,
+    },
   ];
 
   const moduleInfo: Record<ModuleId, ModuleInfo> = {
@@ -102,65 +157,63 @@ function DashboardContent({
       eyebrow: "Módulo activo",
       title: "Tareas y proyectos",
       description:
-        "Una vista central para organizar entregas, pendientes, proyectos y trabajo activo sin ruido visual.",
+        "Tabla de tareas con tipo, estado, prioridad, fecha límite, cliente y campaña.",
       items: [
-        "3 entregas universitarias esta semana",
-        "2 reuniones marcadas como prioridad",
-        "1 proyecto personal en seguimiento",
-        "Panel pensado para trabajo diario",
+        "Filtros: Todas, Atrasadas, Completas",
+        "Tipo: Producción, Administrativo, Revisión, Reunión",
+        "Prioridad y días faltantes",
       ],
-      statLabel: "Tareas completas",
-      statValue: "12 / 18",
-      actionLabel: "Ir a eventos",
-      openSection: "eventos",
+      statLabel: "Tareas activas",
+      statValue: "—",
+      actionLabel: "Ir a tareas",
+      openSection: "tareas",
     },
     finanzas: {
       eyebrow: "Módulo activo",
       title: "Finanzas",
       description:
-        "Espacio reservado para gastos, pagos, suscripciones, ingresos y control mensual en una vista limpia.",
+        "Control de cuentas, transacciones, transferencias y gastos por categoría y mes.",
       items: [
-        "Separar gastos fijos y variables",
-        "Agregar vencimientos importantes",
-        "Mostrar resumen de ingresos",
-        "Visualizar metas de ahorro",
+        "Cuentas: efectivo, wallet, tarjeta, banco",
+        "Transacciones: gastos e ingresos",
+        "Transferencias entre cuentas",
+        "Gasto por mes y categorías",
       ],
-      statLabel: "Control mensual",
-      statValue: "74%",
-      actionLabel: "Volver al panel",
-      openSection: "dashboard",
+      statLabel: "Cuentas",
+      statValue: "—",
+      actionLabel: "Ir a finanzas",
+      openSection: "finanzas",
     },
     biblioteca: {
       eyebrow: "Módulo activo",
       title: "Biblioteca digital",
       description:
-        "Un módulo ideal para guardar apuntes, PDFs, links, recursos y material académico o laboral.",
+        "Tu colección de libros organizada por género y estado de lectura.",
       items: [
-        "Apuntes organizados por materia",
-        "Links guardados para consultas rápidas",
-        "Espacio para PDFs y entregables",
-        "Panel documental simple y ordenado",
+        "Géneros: Autoayuda, Fantasía, Romance, Biografía, etc.",
+        "Estados: Leyendo, Pendiente, Terminados, Por empezar",
+        "Portadas y autor por libro",
+        "Filtros y galería",
       ],
-      statLabel: "Recursos guardados",
-      statValue: "36",
-      actionLabel: "Volver al panel",
-      openSection: "dashboard",
+      statLabel: "Libros",
+      statValue: "—",
+      actionLabel: "Ir a biblioteca",
+      openSection: "biblioteca",
     },
     objetivos: {
       eyebrow: "Módulo activo",
       title: "Objetivos",
       description:
-        "Pensado para seguir hábitos, metas semanales, avances personales y foco del mes.",
+        "Metas por área con seguimiento y cronograma. Salud, personal, profesional, finanzas y más.",
       items: [
-        "Definir 3 metas concretas por semana",
-        "Seguir progreso académico y laboral",
-        "Ordenar prioridades del mes",
-        "Convertir ideas en acciones medibles",
+        "Áreas con progreso visual",
+        "Lista filtrada por estado",
+        "Cronograma tipo Gantt",
       ],
-      statLabel: "Meta principal",
-      statValue: "Backend Jr",
-      actionLabel: "Abrir configuración",
-      openSection: "configuracion",
+      statLabel: "Objetivos activos",
+      statValue: "—",
+      actionLabel: "Ir a objetivos",
+      openSection: "objetivos",
     },
     viajes: {
       eyebrow: "Módulo activo",
@@ -175,8 +228,8 @@ function DashboardContent({
       ],
       statLabel: "Próximo destino",
       statValue: "Pendiente",
-      actionLabel: "Volver al panel",
-      openSection: "dashboard",
+      actionLabel: "Ir a viajes",
+      openSection: "viajes",
     },
     calendario: {
       eyebrow: "Módulo activo",
@@ -194,14 +247,74 @@ function DashboardContent({
       actionLabel: "Abrir calendario",
       openSection: "calendario",
     },
+    habitos: {
+      eyebrow: "Módulo activo",
+      title: "Hábitos",
+      description: "Rutinas diarias y semanales. Rastreá tu streak y mantené la constancia.",
+      items: ["Frecuencia personalizable", "Streak de racha", "Recordatorios opcionales"],
+      statLabel: "Hábitos activos",
+      statValue: "—",
+      actionLabel: "Ir a hábitos",
+      openSection: "habitos",
+    },
+    entrenamiento: {
+      eyebrow: "Módulo activo",
+      title: "Entrenamiento",
+      description: "Registrá rutinas, ejercicios y duración para llevar un seguimiento de tu actividad física.",
+      items: ["Historial de sesiones", "Ejercicios y duración", "Fechas y notas"],
+      statLabel: "Sesiones",
+      statValue: "—",
+      actionLabel: "Ir a entrenamiento",
+      openSection: "entrenamiento",
+    },
+    estudio: {
+      eyebrow: "Módulo activo",
+      title: "Estudio",
+      description: "Sesiones de estudio: materia, tema y tiempo dedicado para seguir tu progreso académico.",
+      items: ["Materia y tema", "Tiempo registrado", "Notas por sesión"],
+      statLabel: "Horas estudiadas",
+      statValue: "—",
+      actionLabel: "Ir a estudio",
+      openSection: "estudio",
+    },
+    planesComida: {
+      eyebrow: "Módulo activo",
+      title: "Planes de comida",
+      description: "Organizá tus comidas por día y tipo. Ideal para llevar un registro alimenticio.",
+      items: ["Desayuno, almuerzo, cena", "Descripción y calorías", "Planificación semanal"],
+      statLabel: "Planes cargados",
+      statValue: "—",
+      actionLabel: "Ir a planes",
+      openSection: "planesComida",
+    },
+    videojuegos: {
+      eyebrow: "Módulo activo",
+      title: "Videojuegos",
+      description: "Tu biblioteca de juegos, progreso actual y logros desbloqueados.",
+      items: ["Juegos y plataforma", "Progreso actual", "Logros por juego"],
+      statLabel: "Juegos en biblioteca",
+      statValue: "—",
+      actionLabel: "Ir a videojuegos",
+      openSection: "videojuegos",
+    },
   };
 
   const selectedInfo = moduleInfo[selectedModule];
 
   const sectionButtons: { id: Section; label: string }[] = [
     { id: "dashboard", label: "Panel" },
+    { id: "tareas", label: "Tareas" },
+    { id: "finanzas", label: "Finanzas" },
+    { id: "biblioteca", label: "Biblioteca" },
+    { id: "viajes", label: "Viajes" },
     { id: "calendario", label: "Calendario" },
     { id: "eventos", label: "Eventos" },
+    { id: "habitos", label: "Hábitos" },
+    { id: "entrenamiento", label: "Entrenamiento" },
+    { id: "estudio", label: "Estudio" },
+    { id: "planesComida", label: "Planes comida" },
+    { id: "videojuegos", label: "Videojuegos" },
+    { id: "objetivos", label: "Objetivos" },
     { id: "configuracion", label: "Configuración" },
   ];
 
@@ -214,7 +327,7 @@ function DashboardContent({
               Sistema personal
             </p>
             <h1 className="mt-4 text-3xl font-semibold tracking-tight text-zinc-100 md:text-5xl">
-              SEGUNDO CEREBRO 2.0
+              BANKAI
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-6 text-zinc-500 md:text-base">
               Un panel oscuro, limpio y centralizado para organizar calendario,
@@ -246,12 +359,20 @@ function DashboardContent({
         <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {modules.map((module) => {
             const Icon = module.icon;
+            const info = moduleInfo[module.id];
             const isActive = selectedModule === module.id;
+            const hasSection = info.openSection != null;
 
             return (
               <button
                 key={module.id}
-                onClick={() => setSelectedModule(module.id)}
+                onClick={() => {
+                  if (hasSection) {
+                    onSectionChange(info.openSection!);
+                  } else {
+                    setSelectedModule(module.id);
+                  }
+                }}
                 className={`group flex min-h-60 flex-col justify-between rounded-4xl border p-6 text-left transition ${
                   isActive
                     ? "border-zinc-500/25 bg-white/5 shadow-[0_0_0_1px_rgba(255,255,255,0.02)]"
@@ -393,7 +514,36 @@ function DashboardContent({
 function App() {
   const [showSplash, setShowSplash] = useState(true);
   const [fadeSplash, setFadeSplash] = useState(false);
-  const [activeSection, setActiveSection] = useState<Section>("dashboard");
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const sectionToPath: Record<Section, string> = {
+    dashboard: "/",
+    tareas: "/tareas",
+    finanzas: "/finanzas",
+    biblioteca: "/biblioteca",
+    viajes: "/viajes",
+    calendario: "/calendario",
+    eventos: "/eventos",
+    habitos: "/habitos",
+    entrenamiento: "/entrenamiento",
+    estudio: "/estudio",
+    planesComida: "/planes-comida",
+    videojuegos: "/videojuegos",
+    objetivos: "/objetivos",
+    configuracion: "/configuracion",
+  };
+
+  const getSectionFromPath = (pathname: string): Section => {
+    const byPath = (Object.entries(sectionToPath) as [Section, string][])
+      .find(([, path]) => path === pathname)?.[0];
+    return byPath ?? "dashboard";
+  };
+
+  const activeSection = getSectionFromPath(location.pathname);
+  const setActiveSection = (section: Section) => {
+    navigate(sectionToPath[section] ?? "/");
+  };
 
   useEffect(() => {
     const fadeTimer = setTimeout(() => {
@@ -412,10 +562,32 @@ function App() {
 
   const renderSection = () => {
     switch (activeSection) {
+      case "tareas":
+        return <Tareas onInicio={() => setActiveSection("dashboard")} />;
+      case "finanzas":
+        return <Finanzas />;
+      case "viajes":
+        return <Viajes onInicio={() => setActiveSection("dashboard")} />;
+      case "biblioteca":
+        return <Biblioteca />;
       case "calendario":
-        return <Calendario />;
+        return (
+          <Calendario onIrAEventos={() => setActiveSection("eventos")} />
+        );
       case "eventos":
         return <Eventos />;
+      case "habitos":
+        return <Habitos onIrATareas={() => setActiveSection("tareas")} />;
+      case "entrenamiento":
+        return <Entrenamiento onInicio={() => setActiveSection("dashboard")} />;
+      case "estudio":
+        return <Estudio onIrATareas={() => setActiveSection("tareas")} />;
+      case "planesComida":
+        return <PlanesComida onInicio={() => setActiveSection("dashboard")} />;
+      case "videojuegos":
+        return <Videojuegos />;
+      case "objetivos":
+        return <Objetivos />;
       case "configuracion":
         return <Configuracion />;
       default:

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
   Clock3,
@@ -10,44 +10,9 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-
-type Evento = {
-  id: number;
-  titulo: string;
-  fecha: string;
-  hora: string;
-  lugar: string;
-  notas: string;
-};
+import { api, type Evento } from "../api/client";
 
 type ModalMode = "create" | "view" | "edit";
-
-const eventosIniciales: Evento[] = [
-  {
-    id: 1,
-    titulo: "Reunión de equipo",
-    fecha: "2026-03-21",
-    hora: "18:00",
-    lugar: "Sala virtual / Meet",
-    notas: "Revisar entregas de la semana y pendientes del proyecto.",
-  },
-  {
-    id: 2,
-    titulo: "Parcial de sistemas",
-    fecha: "2026-03-24",
-    hora: "09:30",
-    lugar: "UAI - Aula 204",
-    notas: "Repasar UML, DFD, casos de uso y conceptos de dominio.",
-  },
-  {
-    id: 3,
-    titulo: "Cumpleaños de Martina",
-    fecha: "2026-03-28",
-    hora: "20:30",
-    lugar: "Ramos Mejía",
-    notas: "Confirmar regalo y avisar horario de llegada.",
-  },
-];
 
 function formatearFecha(fecha: string) {
   if (!fecha) return "Sin fecha";
@@ -61,25 +26,36 @@ function formatearFecha(fecha: string) {
 
 function ordenarEventos(eventos: Evento[]) {
   return [...eventos].sort((a, b) => {
-    const fechaA = new Date(`${a.fecha}T${a.hora || "00:00"}`).getTime();
-    const fechaB = new Date(`${b.fecha}T${b.hora || "00:00"}`).getTime();
+    const fechaA = new Date(`${a.fecha}T${a.hora ?? "00:00"}`).getTime();
+    const fechaB = new Date(`${b.fecha}T${b.hora ?? "00:00"}`).getTime();
     return fechaA - fechaB;
   });
 }
 
 export default function Eventos() {
-  const [eventos, setEventos] = useState<Evento[]>(ordenarEventos(eventosIniciales));
+  const [eventos, setEventos] = useState<Evento[]>([]);
+  const [loading, setLoading] = useState(true);
   const [modalMode, setModalMode] = useState<ModalMode | null>(null);
   const [selectedEvento, setSelectedEvento] = useState<Evento | null>(null);
-  const [eventoSeleccionadoId, setEventoSeleccionadoId] = useState<number | null>(
-    eventosIniciales[0]?.id ?? null
-  );
-
+  const [eventoSeleccionadoId, setEventoSeleccionadoId] = useState<number | null>(null);
   const [titulo, setTitulo] = useState("");
   const [fecha, setFecha] = useState("");
   const [hora, setHora] = useState("");
   const [lugar, setLugar] = useState("");
   const [notas, setNotas] = useState("");
+
+  useEffect(() => {
+    api.eventos
+      .list()
+      .then((data) => {
+        setEventos(data);
+        if (data.length > 0 && !eventoSeleccionadoId) {
+          setEventoSeleccionadoId(data[0].id);
+        }
+      })
+      .catch(() => setEventos([]))
+      .finally(() => setLoading(false));
+  }, []);
 
   const eventosOrdenados = useMemo(() => ordenarEventos(eventos), [eventos]);
   const proximoEvento = eventosOrdenados[0] ?? null;
@@ -105,9 +81,9 @@ export default function Eventos() {
     setSelectedEvento(evento);
     setTitulo(evento.titulo);
     setFecha(evento.fecha);
-    setHora(evento.hora);
-    setLugar(evento.lugar);
-    setNotas(evento.notas);
+    setHora(evento.hora ?? "");
+    setLugar(evento.lugar ?? "");
+    setNotas(evento.notas ?? "");
     setModalMode("edit");
   };
 
@@ -120,7 +96,7 @@ export default function Eventos() {
     setEventoSeleccionadoId(id);
   };
 
-  const eliminarEvento = (id: number) => {
+  const eliminarEvento = async (id: number) => {
     const eventoAEliminar = eventosOrdenados.find((evento) => evento.id === id);
     if (!eventoAEliminar) return;
 
@@ -130,16 +106,19 @@ export default function Eventos() {
 
     if (!confirmar) return;
 
-    const nuevosEventos = eventosOrdenados.filter((evento) => evento.id !== id);
-    setEventos(nuevosEventos);
-
-    if (selectedEvento?.id === id) {
-      setSelectedEvento(null);
-      setModalMode(null);
-    }
-
-    if (eventoSeleccionadoId === id) {
-      setEventoSeleccionadoId(nuevosEventos[0]?.id ?? null);
+    try {
+      await api.eventos.delete(id);
+      const nuevosEventos = eventosOrdenados.filter((evento) => evento.id !== id);
+      setEventos(nuevosEventos);
+      if (selectedEvento?.id === id) {
+        setSelectedEvento(null);
+        setModalMode(null);
+      }
+      if (eventoSeleccionadoId === id) {
+        setEventoSeleccionadoId(nuevosEventos[0]?.id ?? null);
+      }
+    } catch {
+      // ignore
     }
   };
 
@@ -148,44 +127,42 @@ export default function Eventos() {
     eliminarEvento(eventoSeleccionadoEnLista.id);
   };
 
-  const guardarEvento = () => {
+  const guardarEvento = async () => {
     if (!titulo.trim() || !fecha || !hora) return;
 
-    if (modalMode === "edit" && selectedEvento) {
-      const eventoActualizado: Evento = {
-        ...selectedEvento,
-        titulo: titulo.trim(),
-        fecha,
-        hora,
-        lugar: lugar.trim(),
-        notas: notas.trim(),
-      };
-
-      const actualizados = eventos.map((evento) =>
-        evento.id === selectedEvento.id ? eventoActualizado : evento
-      );
-
-      setEventos(ordenarEventos(actualizados));
-      setSelectedEvento(eventoActualizado);
-      setEventoSeleccionadoId(eventoActualizado.id);
-      setModalMode("view");
-      return;
+    try {
+      if (modalMode === "edit" && selectedEvento) {
+        const actualizado = await api.eventos.update(selectedEvento.id, {
+          titulo: titulo.trim(),
+          fecha,
+          hora,
+          lugar: lugar.trim(),
+          notas: notas.trim(),
+        });
+        const actualizados = eventos.map((e) =>
+          e.id === selectedEvento.id ? actualizado : e
+        );
+        setEventos(ordenarEventos(actualizados));
+        setSelectedEvento(actualizado);
+        setEventoSeleccionadoId(actualizado.id);
+        setModalMode("view");
+      } else {
+        const nuevoEvento = await api.eventos.create({
+          titulo: titulo.trim(),
+          fecha,
+          hora,
+          lugar: lugar.trim(),
+          notas: notas.trim(),
+        });
+        const nuevos = ordenarEventos([nuevoEvento, ...eventos]);
+        setEventos(nuevos);
+        setSelectedEvento(nuevoEvento);
+        setEventoSeleccionadoId(nuevoEvento.id);
+        setModalMode("view");
+      }
+    } catch {
+      // ignore
     }
-
-    const nuevoEvento: Evento = {
-      id: Date.now(),
-      titulo: titulo.trim(),
-      fecha,
-      hora,
-      lugar: lugar.trim(),
-      notas: notas.trim(),
-    };
-
-    const nuevos = ordenarEventos([nuevoEvento, ...eventos]);
-    setEventos(nuevos);
-    setSelectedEvento(nuevoEvento);
-    setEventoSeleccionadoId(nuevoEvento.id);
-    setModalMode("view");
   };
 
   return (
@@ -255,7 +232,7 @@ export default function Eventos() {
             </p>
             <p className="mt-2 text-sm text-zinc-500">
               {proximoEvento
-                ? `${formatearFecha(proximoEvento.fecha)} · ${proximoEvento.hora}`
+                ? `${formatearFecha(proximoEvento.fecha)} · ${proximoEvento.hora ?? "—"}`
                 : "Todavía no tenés eventos cargados"}
             </p>
           </div>
@@ -299,7 +276,12 @@ export default function Eventos() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            {eventosOrdenados.map((evento) => {
+            {loading ? (
+              <div className="col-span-2 rounded-3xl border border-white/6 bg-white/3 p-8 text-center text-zinc-500">
+                Cargando eventos...
+              </div>
+            ) : (
+            eventosOrdenados.map((evento) => {
               const estaMarcado = evento.id === eventoSeleccionadoId;
 
               return (
@@ -352,7 +334,7 @@ export default function Eventos() {
 
                       <span className="inline-flex items-center gap-2 rounded-full border border-white/6 bg-black/20 px-3 py-1.5">
                         <Clock3 className="h-4 w-4" />
-                        {evento.hora}
+                        {evento.hora ?? "—"}
                       </span>
                     </div>
 
@@ -373,7 +355,8 @@ export default function Eventos() {
                   )}
                 </div>
               );
-            })}
+            })
+            )}
           </div>
         </section>
       </div>
@@ -421,7 +404,7 @@ export default function Eventos() {
                         <div>
                           <p className="text-sm text-zinc-500">Hora</p>
                           <p className="mt-2 text-base font-medium text-zinc-100">
-                            {selectedEvento.hora}
+                            {selectedEvento.hora ?? "—"}
                           </p>
                         </div>
                       </div>
